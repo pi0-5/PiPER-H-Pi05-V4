@@ -1,0 +1,48 @@
+{
+    "robot": "PiPER H",
+    "firmware": "S-V1.9-1",
+    "sdk_version": "0.6.2",
+    "can_name": "can0",
+    "can_bitrate": 1000000,
+    "hardware_joint_limits_deg": [
+        [-150, 150],
+        [0, 180],
+        [-170, 0],
+        [-135, 135],
+        [-89.5, 89.5],
+        [-170, 170]
+    ],
+    "sdk_joint_limits_rad": [
+        [-2.6179, 2.6179],
+        [0, 3.14],
+        [-2.967, 0],
+        [-1.745, 1.745],
+        [-1.22, 1.22],
+        [-2.09439, 2.09439]
+    ],
+    "max_joint_speed_rad_s": [
+        0.3, 0.3, 0.3, 0.3, 0.3, 0.3
+    ],
+    "max_joint_acc_rad_s2": [
+        0.5, 0.5, 0.5, 0.5, 0.5, 0.5
+    ],
+    "wrist_camera": {
+        "index": 4,
+        "width": 640,
+        "height": 480
+    },
+    "policy": {
+        "host": "127.0.0.1",
+        "port": 8000,
+        "action_horizon": 20,
+        "action_dim": 7,
+        "training_fps": 20
+    },
+    "safety": {
+        "hardware_estop_verified": false,
+        "communication_loss_stop_verified": false,
+        "workspace_verified": false,
+        "gripper_limits_verified": false,
+        "motion_authorized": false
+    }
+}

@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Training
+checkpoints/
+weights/
+assets/
+wandb/
+logs/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+
+# Datasets and experimental results
+datasets/
+pi05_demos/
+pi05_demos_v4/
+results/
+*.parquet
+*.npz
+*.npy
+*.mp4
+
+# Archives and backups
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.log
+
+# Local settings and credentials
+.env
+.env.*
+*.pem
+*.key
+.ssh/
+
+# IDE
+.vscode/
+.idea/
+
+# Third-party and reference code
+vendor/
+reference/
+reference_*/

@@ -1,0 +1,29 @@
+{
+    "version": "4.0",
+    "reference_recorder": "pi05-demo-recorder-main",
+    "joint_limits_rad": [
+        [-2.617994, 2.617994],
+        [0.0, 3.141593],
+        [-2.967060, 0.0],
+        [-2.356195, 2.356195],
+        [-1.562070, 1.562070],
+        [-2.967060, 2.967060]
+    ],
+    "recording_joint_tolerance_rad": 0.01,
+    "spike_deviation_deg": 60.0,
+    "max_spike_fraction": 0.1,
+    "max_gap_periods": 3.0,
+    "min_qualified_frames": 10,
+    "training_fps": 20,
+    "training_action_horizon_ms": 50,
+    "action_mode": "next_observed_state",
+    "state_dimension": 7,
+    "action_dimension": 7,
+    "joint_unit": "rad",
+    "gripper_unit": "m",
+    "allow_nonfinite_values": false,
+    "allow_recording_tolerance_for_control": false,
+    "preserve_raw_dataset": true,
+    "require_feedback_freshness": true,
+    "real_motion_authorized": false
+}

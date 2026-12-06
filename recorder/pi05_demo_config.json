@@ -1,0 +1,28 @@
+{
+  "robot": {
+    "model": "piper_h",
+    "firmware": "default",
+    "can_interface": "agx_cando",
+    "can_channel": "0"
+  },
+  "camera": {
+    "index": 1,
+    "width": 640,
+    "height": 480,
+    "fps": 30
+  },
+  "gripper": {
+    "feedback_enabled": true,
+    "control_mode": "manual_teaching",
+    "effector_type": "agx_gripper"
+  },
+  "recording": {
+    "output_dir": "pi05_demos_v4",
+    "jpeg_quality": 90,
+    "subtasks": [
+      "approach_and_grasp",
+      "move_to_box_and_release",
+      "retreat"
+    ]
+  }
+}
