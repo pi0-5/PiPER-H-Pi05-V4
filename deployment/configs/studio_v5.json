@@ -1,0 +1,13 @@
+{
+  "wrist_camera": 4,
+  "external_camera": 0,
+  "home": {
+    "feedback_verified": false,
+    "path_verified": false,
+    "waypoints_deg": [],
+    "j2_max_current_a": null,
+    "velocity_deg_s": [3, 2, 2, 3, 3, 3],
+    "acceleration_deg_s2": [6, 4, 4, 6, 6, 6],
+    "speed_percent": 5
+  }
+}

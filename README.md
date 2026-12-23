@@ -1,5 +1,14 @@
 # PiPER H × Pi0.5 V4
 
+## V5 Linux 连续示教上位机
+
+V5 的入口是 `deployment/studio_v5.sh`。在 Ubuntu 桌面终端进入 `deployment`，先运行 `./studio_v5.sh --demo`，可用模拟机械臂和两路模拟相机练习零位校验、连续录制和数据审查。现场使用 `./studio_v5.sh` 启动真机采集，自动回零需要现场核验后的专用配置。
+
+- [V5 使用说明、安装步骤和裁剪原则](deployment/README_V5.md)
+- [V5 功能测试指南与问题排查](deployment/V5_TEST_GUIDE.md)
+
+以下各节记录 V4 的训练、部署和历史数据质量。
+
 > 面向真实机械臂的视觉语言动作模型训练与部署系统
 
 ![Version](https://img.shields.io/badge/Version-V4.0-blue)
@@ -300,6 +309,8 @@ chmod +x studio.sh studio_v4.sh
 ```bash
 ./studio.sh
 ```
+
+跨 Windows 采集端和 Ubuntu 上位机核对关节及夹爪读数时，参见[反馈一致性诊断](deployment/FEEDBACK_DIAGNOSTICS.md)。
 
 首次部署需要配置已有Python环境、
 机械臂SDK及OpenPI客户端等依赖。
