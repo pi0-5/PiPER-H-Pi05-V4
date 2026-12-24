@@ -22,8 +22,8 @@ import numpy as np
 class MoveItHomeConfig:
     enabled: bool = False
     motion_authorized: bool = False
-    group_name: str = "piper_arm"
-    joint_state_topic: str = "/joint_states"
+    group_name: str = "arm"
+    joint_state_topic: str = "/feedback/joint_states"
     move_group_action: str = "/move_group"
     joint_names: tuple[str, ...] = (
         "joint1", "joint2", "joint3", "joint4", "joint5", "joint6"

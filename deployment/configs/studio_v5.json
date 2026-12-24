@@ -1,13 +1,13 @@
 {
   "wrist_camera": 4,
   "external_camera": 0,
-  "auto_home_after_recording": false,
-  "home_planner": "manual",
+  "auto_home_after_recording": true,
+  "home_planner": "moveit",
   "moveit": {
-    "enabled": false,
+    "enabled": true,
     "motion_authorized": false,
-    "group_name": "piper_arm",
-    "joint_state_topic": "/joint_states",
+    "group_name": "arm",
+    "joint_state_topic": "/feedback/joint_states",
     "move_group_action": "/move_group",
     "joint_names": ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"],
     "planning_time_s": 5.0,

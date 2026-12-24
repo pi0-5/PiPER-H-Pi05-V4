@@ -6,6 +6,9 @@ V5 的入口是 `deployment/studio_v5.sh`。在 Ubuntu 桌面终端进入 `deplo
 
 - [V5 使用说明、安装步骤和裁剪原则](deployment/README_V5.md)
 - [V5 功能测试指南与问题排查](deployment/V5_TEST_GUIDE.md)
+- [ROS 2 控制器、MoveIt 2 与真机采集启动](ros2_ws/README.md)
+
+仓库的 `ros2_ws/src` 已包含 AgileX 官方 PiPER H ROS 2 控制器、URDF 和 MoveIt 2 配置。Ubuntu 22.04 上安装 ROS 2 依赖并编译后，可以用 `ros2_ws/start_piper_moveit.sh` 启动真机控制器，再用 V5 上位机采集数据；采集结束后的回零请求由 MoveIt 规划器处理。
 
 以下各节记录 V4 的训练、部署和历史数据质量。
 
@@ -167,6 +170,10 @@ V4诊断版保持真实运动锁定。
 
 ```text
 PiPER-H-Pi05-V4/
+├── ros2_ws/
+│   ├── src/                  # PiPER H ROS 2 控制器、URDF、MoveIt 配置
+│   ├── build_piper_ros2.sh
+│   └── start_piper_moveit.sh
 ├── recorder/
 │   ├── record_v4.py
 │   ├── quality.py

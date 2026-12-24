@@ -44,6 +44,12 @@ results/
 *.key
 .ssh/
 
+# ROS 2 build products
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+ros2_ws/*.log
+
 # IDE
 .vscode/
 .idea/
