@@ -18,6 +18,7 @@ from studio_v5_recording import (
     CAN_IDS, MAX_AGE, VIEWS, audit, discard, metadata, new_episode, record, set_status,
 )
 from studio_v5_robot import HOME_HOLD_S, Robot, home_motion, limits_deg, motion_plan, verify_zero
+from moveit_auto_home import MoveItAutoHome
 
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 STATUSES = {"recording": "录制中断或进行中", "pending": "待审查", "passed": "有效",
@@ -87,6 +88,10 @@ class ControlStudioV5:
         self.verified = False
         self.fault_latched = False
         self.episode = None
+        # When enabled in the field configuration, return to the validated home
+        # path immediately after the operator ends a recording.  The motion
+        # safety checks remain in studio_v5_robot.motion_plan/home_motion.
+        self.review_after_home = False
         self.reading = None
         self.photos = [None, None]
         self.last_preview_stamps = [0, 0]
@@ -271,8 +276,59 @@ class ControlStudioV5:
             self.start_job("home", lambda: home_motion(self.robot, self.hardware, self.config["home"],
                           self.cancel, lambda text: self.events.put(("log", text))))
 
+    def start_auto_home(self):
+        """Start the validated return path without the manual confirmation dialog."""
+        if not self.robot or self.operation or self.fault_latched:
+            return False
+        if self.config.get("home_planner", "manual") == "moveit":
+            moveit_settings = self.config.get("moveit", {})
+            try:
+                planner = MoveItAutoHome(
+                    moveit_settings,
+                    lambda text: self.events.put(("log", text)),
+                )
+            except (KeyError, TypeError, ValueError, RuntimeError) as exc:
+                self.set_status(f"MoveIt 自动回零未启动：{exc}")
+                return False
+            self.verifying = False
+            self.verified = False
+            self.review_after_home = True
+            self.set_status("采集结束，正在请求 MoveIt 自动回零")
+            self.start_job(
+                "moveit_home",
+                lambda: planner.plan_and_execute(
+                    current_deg=self.robot.read()["q_deg"],
+                    cancel=self.cancel,
+                ),
+            )
+            return True
+        try:
+            # Validate configuration before starting a motion thread.  The
+            # worker performs the live feedback, path, current, and fault
+            # checks again while moving.
+            motion_plan(self.hardware, self.config["home"])
+        except (KeyError, TypeError, ValueError) as exc:
+            self.set_status(f"自动回零未启动：{exc}")
+            return False
+
+        self.verifying = False
+        self.verified = False
+        self.review_after_home = True
+        self.set_status("采集结束，正在自动回零")
+        self.start_job(
+            "home",
+            lambda: home_motion(
+                self.robot,
+                self.hardware,
+                self.config["home"],
+                self.cancel,
+                lambda text: self.events.put(("log", text)),
+            ),
+        )
+        return True
+
     def cancel_home(self):
-        if self.operation == "home":
+        if self.operation in ("home", "moveit_home"):
             self.cancel.set()
         else:
             self.verifying = self.verified = False
@@ -343,16 +399,37 @@ class ControlStudioV5:
             self.set_status("已启动机械臂反馈读取")
         elif name == "home":
             if error:
+                self.review_after_home = False
                 # Distinguish configuration/start failures from a hardware stop by conservatively blocking retries.
                 self.fault_latched = True
                 self.set_status(f"回零中止：{error}。检查故障并按现场流程确认后重启 V5")
             elif not self.closing:
-                self.start_zero_verification()
+                if self.review_after_home:
+                    self.review_after_home = False
+                    self.refresh_table()
+                    self.review(self.episode)
+                else:
+                    self.start_zero_verification()
+        elif name == "moveit_home":
+            if error:
+                self.review_after_home = False
+                self.fault_latched = True
+                self.set_status(f"MoveIt 回零中止：{error}。检查 ROS、控制器和现场急停")
+            elif not self.closing:
+                self.review_after_home = False
+                self.refresh_table()
+                self.review(self.episode)
         if self.closing:
             return
         if name == "record":
             self.refresh_table()
-            self.review(self.episode)
+            if self.config.get("auto_home_after_recording", False) and not self.args.demo:
+                if not self.start_auto_home():
+                    # Keep the existing review flow available when the field
+                    # configuration is incomplete or fails validation.
+                    self.review(self.episode)
+            else:
+                self.review(self.episode)
         elif name == "audit" and result:
             if result["passed"]:
                 set_status(self.episode, "passed")
@@ -448,7 +525,7 @@ class ControlStudioV5:
             (self.connect_button, idle and self.robot is None),
             (self.disconnect_button, idle and self.robot is not None),
             (self.home_button, idle and self.robot is not None and not self.fault_latched),
-            (self.cancel_home_button, self.operation == "home" or self.verifying),
+            (self.cancel_home_button, self.operation in ("home", "moveit_home") or self.verifying),
             (self.start_button, idle and self.verified and not self.fault_latched
              and all(frame is not None and 0 <= time.monotonic()-stamp <= MAX_AGE for frame, stamp in frames)),
             (self.end_button, self.operation == "record" and not self.cancel.is_set()),
